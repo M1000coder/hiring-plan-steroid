@@ -2,7 +2,10 @@
 
 ![Hiring Plan Steroid hero](assets/hero.svg)
 
-> **Rank every hire with a scorecard, price the plan month by month, and see exactly how much runway it costs — before you sign an offer.**
+**Hire without killing runway — priced month by month.**
+
+> Proof: runway before vs after simulated as each role starts, start-month costing and a transparent scorecard verdict per role.
+> **Try it: open `index.html`, add one role, watch the runway move.**
 
 ## The problem
 Founders hire in the order people shout loudest. Each offer quietly shortens runway, and nobody can say which role mattered most or what the plan costs in month 9 versus month 1.
@@ -41,4 +44,3 @@ aid, not financial, legal or HR advice.
 ## Privacy
 Nothing leaves your device. No analytics, no network calls, no personal data
 required — the sample data is fictional.
-
