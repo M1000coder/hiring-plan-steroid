@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hiring Plan Steroid — Rank every hire with a scorecard, price the plan month by month, and see exactly how much runway it costs — before you sign an offer.</title><meta name="description" content="Rank every hire with a scorecard, price the plan month by month, and see exactly how much runway it costs — before you sign an offer. Free, MIT, local-first, one file.">
+<style>:root{--bg:#f2f8f7;--card:#fff;--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--accent:#0f766e;--accent2:#5eead4;--dark:#042f2e;--soft:#ccfbf1}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--accent)}:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.hero{background:linear-gradient(135deg,var(--dark),var(--accent));color:#fff;padding:2.2rem 1.2rem 1.6rem}
+.hero .wrap,main,footer .wrap{max-width:1080px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:700;opacity:.85}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;margin:.3rem 0}.tag{font-size:1.12rem;max-width:42rem;opacity:.95}
+.pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}.pill{border:1px solid #ffffff66;border-radius:999px;padding:.25rem .7rem;font-size:.85rem}
+main{padding:1.2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;box-shadow:0 2px 14px #0000000d}
+.card h2{margin:.1rem 0 .7rem;font-size:1.15rem}.stat{font-size:1.9rem;font-weight:800;color:var(--accent)}.muted{color:var(--muted);font-size:.92rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:.55rem 0 .2rem}input,select,textarea{width:100%;padding:.6rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:.62rem 1rem;font:inherit;font-weight:700;cursor:pointer;display:inline-block}
+button.secondary{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}button.danger{background:#fff;color:#b91c1c;border:1.5px solid #fca5a5;padding:.3rem .6rem}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:0 0 1rem}.toolbar .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}.badge{display:inline-block;border-radius:999px;padding:.12rem .55rem;font-size:.8rem;font-weight:700;background:var(--soft);color:var(--accent)}
+.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}.badge.good{background:#dcfce7;color:#166534}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+ul.clean{list-style:none;padding:0;margin:0}ul.clean li{padding:.55rem 0;border-bottom:1px solid var(--line)}
+footer{padding:1rem 1.2rem 2.5rem;color:var(--muted);font-size:.92rem}.sr{position:absolute;left:-9999px}
+details{margin-top:.8rem}summary{cursor:pointer;font-weight:700;color:var(--accent)}code{background:var(--soft);padding:.1rem .35rem;border-radius:6px;word-break:break-all}
+</style></head><body>
+<header class="hero"><div class="wrap"><p class="eyebrow">Startup Wave · Free · MIT · Local-first</p>
+<h1>Hiring Plan Steroid</h1><p class="tag">Rank every hire with a scorecard, price the plan month by month, and see exactly how much runway it costs — before you sign an offer.</p>
+<div class="pills"><span class="pill">Scorecard rubric</span><span class="pill">Runway impact</span><span class="pill">Start-month costing</span><span class="pill">Dept breakdown</span></div></div></header>
+<main>
+<div class="toolbar" role="toolbar" aria-label="Data tools">
+<button type="button" id="btn-sample">Load sample</button>
+<button type="button" class="secondary" id="btn-export">Export JSON</button>
+<label class="btn secondary" for="file-import" style="margin:0">Import JSON</label>
+<input class="sr" type="file" id="file-import" accept="application/json,.json" aria-label="Import JSON file">
+<span class="sp"></span><button type="button" class="secondary" id="btn-clear">Clear</button>
+<span id="status" role="status" aria-live="polite" class="muted"></span></div>
+
+<section class="grid" aria-label="Runway summary">
+<div class="card"><h2>Runway before hires</h2><p class="stat" id="s-before">–</p><p class="muted">Cash ÷ current monthly burn.</p></div>
+<div class="card"><h2>Runway after hires</h2><p class="stat" id="s-after">–</p><p class="muted" id="s-lost"></p></div>
+<div class="card"><h2>Added cost, 12 months</h2><p class="stat" id="s-cost">–</p><p class="muted" id="s-monthly"></p></div>
+<div class="card"><h2>Top priority</h2><p class="stat" id="s-top" style="font-size:1.35rem">–</p><p class="muted">Highest scorecard score.</p></div>
+</section>
+<section class="grid" style="margin-top:1rem">
+<div class="card"><h2>1 · Your runway</h2>
+<label for="cash">Cash in bank ($)</label><input id="cash" type="number" min="0" step="1000">
+<label for="burn">Current monthly burn, before these hires ($)</label><input id="burn" type="number" min="0" step="500">
+<p class="muted">Use fully-loaded cost per role: salary + taxes + tools + overhead.</p>
+<h2 style="margin-top:1.2rem">Scorecard rubric</h2>
+<table><tr><th>Criterion</th><th>Weight</th><th>Ask</th></tr>
+<tr><td>Impact</td><td>35%</td><td>Does it move revenue or retention?</td></tr>
+<tr><td>Urgency</td><td>25%</td><td>What breaks if we wait a quarter?</td></tr>
+<tr><td>Leverage</td><td>25%</td><td>Does it unblock other people?</td></tr>
+<tr><td>Scarcity</td><td>15%</td><td>How hard is this person to find?</td></tr></table>
+<p class="muted">75+ hire now · 55+ hire soon · 40+ contractor first · below: defer.</p></div>
+<div class="card"><h2>2 · Add a role</h2><form id="role-form">
+<label for="f-title">Role title</label><input id="f-title" required placeholder="e.g. Senior engineer">
+<div class="row"><div><label for="f-dept">Department</label><select id="f-dept"><option>Engineering</option><option>Product</option><option>Sales</option><option>Marketing</option><option>Operations</option><option>Other</option></select></div>
+<div><label for="f-cost">Fully-loaded cost / month ($)</label><input id="f-cost" type="number" min="1" required value="9000"></div></div>
+<label for="f-start">Start month (1 = next month)</label><input id="f-start" type="number" min="1" max="24" required value="1">
+<div class="row"><div><label for="f-impact">Impact 0–10</label><input id="f-impact" type="number" min="0" max="10" value="8"></div>
+<div><label for="f-urgency">Urgency 0–10</label><input id="f-urgency" type="number" min="0" max="10" value="7"></div></div>
+<div class="row"><div><label for="f-leverage">Leverage 0–10</label><input id="f-leverage" type="number" min="0" max="10" value="7"></div>
+<div><label for="f-scarcity">Scarcity 0–10</label><input id="f-scarcity" type="number" min="0" max="10" value="5"></div></div>
+<p><button type="submit">Add role</button></p></form></div>
+</section>
+<section class="card" style="margin-top:1rem"><h2>3 · Hiring plan, ranked by score</h2>
+<div class="scroll"><table><thead><tr><th>Role</th><th>Start</th><th>Cost/mo</th><th>12-mo cost</th><th>Score</th><th>Verdict</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody id="roles"></tbody></table></div><p class="muted" id="dept-line"></p>
+<details><summary>Monthly added cost, months 1–12</summary><div id="months"></div></details></section>
+
+</main>
+<footer><div class="wrap"><strong>Honest limits:</strong> It models cash and burn only: no revenue growth, fundraising, churn, taxes beyond what you fold into fully-loaded cost, or offer-acceptance odds. Scores are structured judgement, not truth — argue with the weights, not the arithmetic. Your data stays in this browser (localStorage) unless you export it. No account, no tracking, no paid API.</div></footer>
+<script>
+const APP_KEY='hiring-plan-steroid';
+//PURE_START
+
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,+v||0));
+function scoreRole(r){const s=clamp(r.impact,0,10)*3.5+clamp(r.urgency,0,10)*2.5+clamp(r.leverage,0,10)*2.5+clamp(r.scarcity,0,10)*1.5;return Math.round(s)}
+function recommendation(score){if(score>=75)return'Hire now';if(score>=55)return'Hire soon';if(score>=40)return'Contractor first';return'Defer / skip'}
+function monthlyCostAt(roles,month){return roles.filter(r=>month>=+r.startMonth).reduce((s,r)=>s+(+r.monthlyCost||0),0)}
+function totalCost(roles,months=12){let t=0;for(let m=1;m<=months;m++)t+=monthlyCostAt(roles,m);return t}
+function runwayMonths(cash,monthlyBurn){if(monthlyBurn<=0)return Infinity;return Math.max(0,cash)/monthlyBurn}
+function runwayAfter(cash,baseBurn,roles,maxMonths=120){let left=+cash||0;for(let m=1;m<=maxMonths;m++){const burn=(+baseBurn||0)+monthlyCostAt(roles,m);
+ if(burn<=0)return Infinity;if(left<burn)return (m-1)+left/burn;left-=burn}return maxMonths}
+function runwayImpact(cash,baseBurn,roles){const before=runwayMonths(cash,baseBurn),after=runwayAfter(cash,baseBurn,roles);
+ return{before,after,lost:(isFinite(before)&&isFinite(after))?Math.max(0,before-after):0}}
+function validateRole(r){const e=[];if(!r.title||!String(r.title).trim())e.push('title required');
+ if(!(+r.monthlyCost>0))e.push('monthly cost must be > 0');
+ if(!(+r.startMonth>=1&&+r.startMonth<=24))e.push('start month must be 1-24');
+ ['impact','urgency','leverage','scarcity'].forEach(k=>{if(!(r[k]>=0&&r[k]<=10))e.push(k+' must be 0-10')});return e}
+function sortRoles(roles){return[...roles].sort((a,b)=>scoreRole(b)-scoreRole(a)||a.startMonth-b.startMonth)}
+function costByDept(roles){const o={};roles.forEach(r=>{o[r.dept||'Other']=(o[r.dept||'Other']||0)+(+r.monthlyCost||0)});return o}
+
+//PURE_END
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(+n||0);
+const num=(n,d=1)=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:d});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function persist(state){try{localStorage.setItem(APP_KEY,JSON.stringify(state))}catch(e){}}
+function restore(fallback){try{const s=JSON.parse(localStorage.getItem(APP_KEY));return s&&typeof s==='object'?s:fallback}catch(e){return fallback}}
+function setStatus(m){const el=$('#status');if(el)el.textContent=m}
+function wireToolbar(getState,setState,sample){
+ $('#btn-sample').onclick=()=>{setState(structuredClone(sample));setStatus('Sample data loaded.')};
+ $('#btn-clear').onclick=()=>{if(confirm('Clear all local data for this app?')){localStorage.removeItem(APP_KEY);setState(structuredClone(sample.empty));setStatus('Cleared.')}};
+ $('#btn-export').onclick=()=>{const blob=new Blob([JSON.stringify({app:APP_KEY,version:1,exportedAt:new Date().toISOString(),state:getState()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP_KEY+'.json';a.click();URL.revokeObjectURL(a.href);setStatus('JSON exported.')};
+ $('#file-import').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);setState(j.state||j);setStatus('JSON imported.')}catch(err){setStatus('Import failed: invalid JSON.')}})};
+}
+
+
+const sample={cash:900000,burn:55000,roles:[
+ {id:'a',title:'Senior engineer',dept:'Engineering',monthlyCost:13000,startMonth:1,impact:9,urgency:9,leverage:8,scarcity:7},
+ {id:'b',title:'Account executive',dept:'Sales',monthlyCost:9500,startMonth:3,impact:8,urgency:6,leverage:5,scarcity:4},
+ {id:'c',title:'Product designer',dept:'Product',monthlyCost:10000,startMonth:2,impact:8,urgency:7,leverage:7,scarcity:6},
+ {id:'d',title:'Office manager',dept:'Operations',monthlyCost:5500,startMonth:6,impact:4,urgency:3,leverage:4,scarcity:2}]};
+sample.empty={cash:0,burn:0,roles:[]};
+let state=restore(structuredClone(sample));
+const fmtM=v=>isFinite(v)?num(v,1)+' mo':'∞';
+function render(){persist(state);$('#cash').value=state.cash;$('#burn').value=state.burn;
+ const ri=runwayImpact(state.cash,state.burn,state.roles),ranked=sortRoles(state.roles);
+ $('#s-before').textContent=fmtM(ri.before);$('#s-after').textContent=fmtM(ri.after);
+ $('#s-lost').textContent='These hires cost about '+num(ri.lost,1)+' months of runway.';
+ $('#s-cost').textContent=money(totalCost(state.roles,12));
+ $('#s-monthly').textContent=money(monthlyCostAt(state.roles,12))+'/mo once everyone has started.';
+ $('#s-top').textContent=ranked[0]?ranked[0].title+' ('+scoreRole(ranked[0])+')':'No roles yet';
+ $('#roles').innerHTML=ranked.map(r=>{const s=scoreRole(r),v=recommendation(s);
+  const cls=v==='Hire now'?'good':v==='Hire soon'?'':v==='Contractor first'?'warn':'bad';
+  return `<tr><td><strong>${esc(r.title)}</strong><br><span class="muted">${esc(r.dept)}</span></td><td>Month ${r.startMonth}</td>
+  <td>${money(r.monthlyCost)}</td><td>${money(totalCost([r],12))}</td>
+  <td><strong>${s}</strong><div class="bar" role="img" aria-label="Score ${s} of 100"><i style="width:${s}%"></i></div></td>
+  <td><span class="badge ${cls}">${v}</span></td>
+  <td><button type="button" class="danger" data-del="${r.id}" aria-label="Delete ${esc(r.title)}">Delete</button></td></tr>`}).join('')
+  ||'<tr><td colspan="7" class="muted">No roles yet — load the sample or add one.</td></tr>';
+ const depts=costByDept(state.roles);
+ $('#dept-line').textContent=Object.keys(depts).length?'Monthly cost by department: '+Object.entries(depts).map(([k,v])=>k+' '+money(v)).join(' · '):'';
+ const max=Math.max(1,...Array.from({length:12},(_,i)=>monthlyCostAt(state.roles,i+1)));
+ $('#months').innerHTML=Array.from({length:12},(_,i)=>{const c=monthlyCostAt(state.roles,i+1);
+  return `<p class="muted" style="margin:.35rem 0">Month ${i+1} · ${money(c)}<span class="bar" style="display:block;margin-top:.2rem"><i style="width:${c/max*100}%"></i></span></p>`}).join('');
+ $$('[data-del]').forEach(b=>b.onclick=()=>{state.roles=state.roles.filter(r=>r.id!==b.dataset.del);render()});}
+$('#cash').oninput=e=>{state.cash=+e.target.value||0;render()};
+$('#burn').oninput=e=>{state.burn=+e.target.value||0;render()};
+$('#role-form').onsubmit=e=>{e.preventDefault();
+ const r={id:uid(),title:$('#f-title').value.trim(),dept:$('#f-dept').value,monthlyCost:+$('#f-cost').value,
+  startMonth:+$('#f-start').value,impact:+$('#f-impact').value,urgency:+$('#f-urgency').value,
+  leverage:+$('#f-leverage').value,scarcity:+$('#f-scarcity').value};
+ const errs=validateRole(r);if(errs.length){setStatus('Check: '+errs.join('; '));return}
+ state.roles.push(r);e.target.reset();$('#f-cost').value=9000;$('#f-start').value=1;render();setStatus(r.title+' added.')};
+wireToolbar(()=>state,s=>{state=Object.assign(structuredClone(sample.empty),s);render()},sample);
+render();
+
+</script></body></html>
